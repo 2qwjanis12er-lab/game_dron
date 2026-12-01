@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>🚁 Dron Colibrí X · Taller de Prototipado</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;font-family:system-ui,sans-serif;background:#3a3f4b;color:#2b1d12;user-select:none}
+#t{position:absolute;inset:2.5% 2%;border-radius:14px;border-bottom:10px solid #8a6238;box-shadow:0 20px 50px #0008;overflow:hidden;background:repeating-linear-gradient(92deg,#c9a074 0 3px,#c29868 3px 7px,#caa277 7px 15px),#c49a6c}
+.prop{position:absolute;font-size:clamp(18px,3vw,32px);filter:drop-shadow(2px 3px 2px #0005);pointer-events:none}
+h1{text-align:center;margin:10px 0 0;font-size:clamp(18px,3.5vw,30px)}
+#main{display:flex;gap:16px;justify-content:center;align-items:center;flex-wrap:wrap;padding:8px}
+.paper{background:#e8f1ff;background-image:linear-gradient(#9bc0f533 1px,transparent 1px),linear-gradient(90deg,#9bc0f533 1px,transparent 1px);background-size:16px 16px;border:2px dashed #5b86c4;border-radius:8px;box-shadow:4px 6px 0 #0003;padding:6px}
+#bp{width:clamp(150px,26vw,230px);height:clamp(150px,32vh,250px);display:block}
+.pt{opacity:0;transform-box:fill-box;transform-origin:center}.pt.on{opacity:1;animation:pop .35s}
+@keyframes pop{0%{transform:scale(1.8)}100%{transform:scale(1)}}
+.sp{animation:sp .12s linear infinite;transform-box:fill-box;transform-origin:center}@keyframes sp{to{transform:scaleX(.3)}}
+#side{width:min(340px,92%);display:flex;flex-direction:column;gap:10px}
+#pr{background:#fff8e8;border-radius:8px;padding:10px;font-weight:700;box-shadow:3px 4px 0 #0003}
+#tray{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pb{background:#ddd;border:0;border-radius:10px;padding:10px;font-size:15px;font-weight:700;box-shadow:3px 4px 0 #0004;display:flex;align-items:center;gap:8px}.pb:hover{background:#fff}.pb i{font-style:normal;font-size:26px}.pb.u{opacity:.25;pointer-events:none}
+.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#fly{display:none;position:absolute;inset:50px 12px 12px;border-radius:12px;overflow:hidden;background:linear-gradient(#7ec8ff,#d6f0ff 70%,#9be07f 70%);border:4px solid #2b1d12;touch-action:none}
+#fly,#fly *{cursor:none !important}
+#hud{position:absolute;left:10px;top:8px;font-weight:800;font-size:18px;z-index:3;background:#fffa;padding:4px 10px;border-radius:8px}
+.e{position:absolute;font-size:34px;pointer-events:none;will-change:transform}
+#dr{font-size:46px;z-index:2}
+.go{background:#e8412c;color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:800;font-size:16px;box-shadow:0 4px 0 #8a2417}
+#nar{position:absolute;left:12px;bottom:10px;max-width:min(420px,70%);display:flex;gap:8px;align-items:center;background:#1c1c28ee;color:#fff;border-radius:14px;padding:8px 12px;font-size:clamp(12px,1.8vw,15px);z-index:7}#nar i{font-style:normal;font-size:28px}
+#win{position:absolute;inset:0;background:#000a;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:#fff;text-align:center;z-index:9;padding:20px}#win.on{display:flex}
+</style></head><body>
+<div id="t">
+<span class="prop" style="left:5%;bottom:3%;transform:rotate(-20deg)">🪛</span><span class="prop" style="left:24%;bottom:2%">🔩</span><span class="prop" style="left:40%;bottom:3%;transform:rotate(30deg)">🪫</span><span class="prop" style="left:58%;bottom:2%">🔌</span><span class="prop" style="left:75%;bottom:3%">🔧</span><span class="prop" style="left:90%;bottom:4%">📏</span><span class="prop" style="right:3%;top:10%">☕</span>
+<h1>🚁 Dron Colibrí X</h1>
+<div id="main"><div class="paper"><svg id="bp" viewBox="0 0 200 200"></svg></div>
+<div id="side"><div id="pr"></div><div id="tray"></div></div></div>
+<div id="fly"><div id="hud"></div><div class="e" id="dr">🚁</div></div>
+<div id="nar"><i>🎙️</i><span id="nt"></span></div>
+<div id="win"><h2 id="wt" style="font-size:clamp(24px,5vw,40px);margin:0"></h2><p id="wp"></p><button class="go" onclick="location.reload()">Jugar otra vez</button></div>
+</div>
+<script>
+const $=s=>document.querySelector(s);let ac;const A=()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()};
+function tone(f,d=.12,t='square',v=.12,w=0,f2){A();const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+w;o.type=t;o.frequency.setValueAtTime(f,s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d)}
+const ok=()=>{tone(660,.08);tone(990,.12,'square',.12,.08)},bad=()=>tone(150,.25,'sawtooth',.15,0,70);
+function say(t){$('#nt').textContent=t;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';u.rate=1.08;u.pitch=1.15;const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith('es'));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+const sv=`<svg xmlns='http://www.w3.org/2000/svg' width='36' height='36'><text y='28' font-size='28'>🎮</text></svg>`;
+document.head.insertAdjacentHTML('beforeend',`<style>*{cursor:url("data:image/svg+xml,${encodeURIComponent(sv)}") 16 16,auto}</style>`);
+const P=[['Chasis','📦'],['Brazos','✖️'],['Hélices','🌀'],['Batería','🔋']],S=['Chasis puesto. Ahora los brazos.','Brazos firmes. Instala las hélices.','Hélices listas. Conecta la batería.'];
+$('#bp').innerHTML=`<g class="pt"><rect x="75" y="85" width="50" height="34" rx="8" fill="#2f3d52" stroke="#111" stroke-width="3"/><circle cx="100" cy="102" r="7" fill="#6ac1ff"/></g>
+<g class="pt"><path d="M78 89L38 55M122 89L162 55M78 115L38 150M122 115L162 150" stroke="#445" stroke-width="7" stroke-linecap="round"/></g>
+<g class="pt"><ellipse class="sp" cx="38" cy="53" rx="30" ry="6" fill="#e8412c99"/><ellipse class="sp" cx="162" cy="53" rx="30" ry="6" fill="#e8412c99"/><ellipse class="sp" cx="38" cy="152" rx="30" ry="6" fill="#e8412c99"/><ellipse class="sp" cx="162" cy="152" rx="30" ry="6" fill="#e8412c99"/></g>
+<g class="pt"><rect x="86" y="119" width="28" height="14" rx="3" fill="#ffd23f" stroke="#111" stroke-width="3"/></g>`;
+let step=0;const pr=()=>$('#pr').textContent='Paso '+(step+1)+'/4 · Coloca: '+P[step][0];pr();
+$('#tray').innerHTML=[0,1,2,3].sort(()=>Math.random()-.5).map(i=>`<button class="pb" id="p${i}" onclick="pl(${i})"><i>${P[i][1]}</i>${P[i][0]}</button>`).join('');
+say('Dron Colibrí X. Empieza por el chasis.');
+function pl(i){A();const b=$('#p'+i);if(i!==step){bad();b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');say('Necesito: '+P[step][0]);return}
+ ok();b.classList.add('u');$('#bp').children[i].classList.add('on');step++;if(step<4){say(S[step-1]);pr()}else{say('¡Dron armado! Prepárate para volar.');setTimeout(flight,1800)}}
+function flight(){const f=$('#fly');f.style.display='block';const W=f.clientWidth,H=f.clientHeight,dr=$('#dr');let mx=W/2,my=H/2,x=mx,y=my,bat=0,life=3,run=1,inv=0,items=[];
+ say('Mueve el mouse para volar. Recoge 8 baterías y esquiva los pájaros.');
+ f.onpointermove=e=>{const r=f.getBoundingClientRect();mx=e.clientX-r.left-23;my=e.clientY-r.top-23};
+ const hud=()=>$('#hud').textContent='🔋 '+bat+'/8   '+'❤️'.repeat(life);hud();
+ const mk=(em,bird)=>{const d=document.createElement('div');d.className='e';d.textContent=em;f.appendChild(d);const o={d,bird,x:bird?W+20:Math.random()*(W-60),y:bird?Math.random()*(H*.6):Math.random()*(H-120)+40,vx:bird?-(2+Math.random()*2.5):0};items.push(o);return o};
+ mk('🔋');mk('🔋');let hum=setInterval(()=>tone(110+Math.random()*10,.08,'sawtooth',.03),90);
+ const sp=setInterval(()=>{if(!run)return;if(items.filter(o=>o.bird).length<3)mk('🐦',1)},900);
+ (function loop(){if(!run)return;x+=(mx-x)*.12;y+=(my-y)*.12;dr.style.transform=`translate(${x}px,${y}px) rotate(${(mx-x)*.4}deg)`;dr.style.opacity=inv>0&&Math.floor(inv/4)%2?.3:1;if(inv>0)inv--;
+  items=items.filter(o=>{if(o.bird){o.x+=o.vx;o.y+=Math.sin(o.x/30);if(o.x<-50){o.d.remove();return false}}
+   o.d.style.transform=`translate(${o.x}px,${o.y}px)`;const hit=Math.abs(o.x-x)<36&&Math.abs(o.y-y)<36;
+   if(hit&&!o.bird){tone(1200,.08,'sine',.15,0,1800);bat++;hud();o.d.remove();if(bat>=8)end(1);else{say(bat+' de 8');mk('🔋')}return false}
+   if(hit&&o.bird&&!inv){bad();life--;inv=60;hud();say('¡Cuidado con los pájaros!');if(life<=0)end(0)}return true});
+  requestAnimationFrame(loop)})();
+ function end(w){run=0;clearInterval(hum);clearInterval(sp);$('#wt').textContent=w?'🏆 ¡Vuelo perfecto!':'💥 ¡Dron dañado!';$('#wp').textContent=w?'Recogiste las 8 baterías. ¡Gran piloto!':'Los pájaros ganaron esta vez. ¡Inténtalo otra vez!';
+  if(w)[523,659,784,1047].forEach((n,i)=>tone(n,.2,'square',.12,i*.12));$('#win').classList.add('on');say(w?'¡Vuelo perfecto! Excelente piloto.':'El dron se estrelló. Inténtalo de nuevo.')}}
+</script></body></html>
